@@ -41,6 +41,10 @@ const atividades = {
   conexao: 'Conexão',
   criatividade: 'Criatividade'
 };
+const iconesPermitidos = new Set([
+  ...Object.keys(atividades),
+  'autocuidado'
+]);
 
 let registros = [];
 let tarefas = [];
@@ -237,6 +241,15 @@ function iniciarEdicaoTarefa(tarefa) {
   formularioTarefa.elements.titulo.focus();
 }
 
+function dadosCompletosTarefa(id, alteracoes) {
+  const tarefaAtual = tarefas.find((tarefa) => tarefa.id === id);
+  return {
+    titulo: alteracoes.titulo ?? tarefaAtual.titulo,
+    icone: alteracoes.icone ?? tarefaAtual.icone,
+    concluida: alteracoes.concluida ?? tarefaAtual.concluida
+  };
+}
+
 function solicitarExclusao(mensagem, acao) {
   textoConfirmacao.textContent = mensagem;
   acaoExclusaoPendente = acao;
@@ -261,6 +274,17 @@ formularioRegistro.addEventListener('submit', async (evento) => {
     atividades: formulario.getAll('atividades'),
     nota: formulario.get('nota').trim()
   };
+
+  if (!registro.data) {
+    informar('Informe uma data para o registro.');
+    formularioRegistro.elements.data.focus();
+    return;
+  }
+  if (!Object.hasOwn(humores, registro.humor)) {
+    informar('Selecione um humor válido.');
+    document.getElementById('humor-otimo').focus();
+    return;
+  }
 
   try {
     if (registroEmEdicao) {
@@ -306,14 +330,25 @@ cancelarEdicaoRegistro.addEventListener('click', limparEdicaoRegistro);
 formularioTarefa.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   const dados = new FormData(formularioTarefa);
+  const titulo = formularioTarefa.elements.titulo.value.trim();
+  const icone = dados.get('icone') || 'autocuidado';
+  if (!titulo) {
+    informar('Informe um título para a tarefa.');
+    formularioTarefa.elements.titulo.focus();
+    return;
+  }
+  if (!iconesPermitidos.has(icone)) {
+    informar('Selecione um ícone válido para a tarefa.');
+    return;
+  }
   const tarefa = {
-    titulo: dados.get('titulo').trim(),
-    icone: dados.get('icone') || 'autocuidado'
+    titulo,
+    icone
   };
 
   try {
     if (tarefaEmEdicao) {
-      await atualizarTarefa(tarefaEmEdicao, tarefa);
+      await atualizarTarefa(tarefaEmEdicao, dadosCompletosTarefa(tarefaEmEdicao, tarefa));
       informar('Tarefa atualizada.');
     } else {
       await criarTarefa(tarefa);
@@ -331,7 +366,10 @@ listaTarefas.addEventListener('change', async (evento) => {
   const tarefaId = evento.target.closest('[data-id]').dataset.id;
 
   try {
-    await atualizarTarefa(tarefaId, { concluida: evento.target.checked });
+    await atualizarTarefa(
+      tarefaId,
+      dadosCompletosTarefa(tarefaId, { concluida: evento.target.checked })
+    );
     informar(evento.target.checked ? 'Tarefa marcada como concluída.' : 'Tarefa marcada como não concluída.');
     await carregarDados();
   } catch (erro) {

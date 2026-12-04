@@ -1,8 +1,21 @@
 const express = require('express');
 const { randomUUID } = require('node:crypto');
-const { readDatabase, updateDatabase } = require('../services/storage');
+const storage = require('../services/storage');
 
 const router = express.Router();
+const iconesPermitidos = new Set([
+  'agua',
+  'leitura',
+  'movimento',
+  'natureza',
+  'descanso',
+  'alimentacao',
+  'musica',
+  'respiracao',
+  'conexao',
+  'criatividade',
+  'autocuidado'
+]);
 
 function asyncHandler(handler) {
   return (request, response, next) => {
@@ -10,93 +23,99 @@ function asyncHandler(handler) {
   };
 }
 
-function validarTitulo(titulo) {
-  return typeof titulo === 'string' && titulo.trim().length > 0;
+function validarCamposTarefa(body, exigirTodos = false) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return 'O corpo da requisição deve ser um objeto JSON.';
+  }
+
+  const campos = Object.keys(body);
+  const permitidos = new Set(['titulo', 'icone', 'concluida']);
+  if (campos.length === 0 || campos.some((campo) => !permitidos.has(campo))) {
+    return 'Informe campos válidos para atualizar a tarefa.';
+  }
+  if (
+    exigirTodos &&
+    !['titulo', 'icone', 'concluida'].every((campo) => Object.hasOwn(body, campo))
+  ) {
+    return 'Informe título, ícone e conclusão para atualizar a tarefa.';
+  }
+  if (Object.hasOwn(body, 'titulo') && (typeof body.titulo !== 'string' || !body.titulo.trim())) {
+    return 'O título da tarefa é obrigatório.';
+  }
+  if (
+    Object.hasOwn(body, 'icone') &&
+    (typeof body.icone !== 'string' || !iconesPermitidos.has(body.icone.trim()))
+  ) {
+    return 'Selecione um ícone válido.';
+  }
+  if (Object.hasOwn(body, 'concluida') && typeof body.concluida !== 'boolean') {
+    return 'A conclusão deve ser verdadeiro ou falso.';
+  }
+
+  return null;
 }
 
 router.get('/', asyncHandler(async (_request, response) => {
-  const database = await readDatabase();
-  response.json(database.tarefas);
+  response.json(storage.listarTarefas());
+}));
+
+router.get('/:id', asyncHandler(async (request, response) => {
+  const tarefa = storage.obterTarefa(request.params.id);
+  if (!tarefa) {
+    return response.status(404).json({ erro: 'Tarefa não encontrada.' });
+  }
+  response.json(tarefa);
 }));
 
 router.post('/', asyncHandler(async (request, response) => {
-  const { titulo, icone } = request.body || {};
-  if (!validarTitulo(titulo)) {
-    return response.status(400).json({ erro: 'O título da tarefa é obrigatório.' });
-  }
-  if (icone !== undefined && (typeof icone !== 'string' || icone.trim().length === 0)) {
-    return response.status(400).json({ erro: 'O ícone deve ser um texto não vazio.' });
-  }
-
-  const criada = await updateDatabase((database) => {
-    const novaTarefa = {
-      id: randomUUID(),
-      titulo: titulo.trim(),
-      icone: icone?.trim() || 'autocuidado',
-      concluida: false
-    };
-    database.tarefas.push(novaTarefa);
-    return novaTarefa;
-  });
-
-  response.status(201).json(criada);
-}));
-
-router.patch('/:id', asyncHandler(async (request, response) => {
   const body = request.body;
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return response.status(400).json({ erro: 'O corpo da requisição deve ser um objeto JSON.' });
   }
-
-  const allowedFields = ['titulo', 'icone', 'concluida'];
-  const fields = Object.keys(body);
-  if (fields.length === 0 || fields.some((field) => !allowedFields.includes(field))) {
-    return response.status(400).json({ erro: 'Informe campos válidos para atualizar a tarefa.' });
-  }
-  if (Object.hasOwn(body, 'titulo') && !validarTitulo(body.titulo)) {
-    return response.status(400).json({ erro: 'O título da tarefa deve ser um texto não vazio.' });
-  }
-  if (Object.hasOwn(body, 'icone') && (typeof body.icone !== 'string' || body.icone.trim().length === 0)) {
-    return response.status(400).json({ erro: 'O ícone deve ser um texto não vazio.' });
-  }
-  if (Object.hasOwn(body, 'concluida') && typeof body.concluida !== 'boolean') {
-    return response.status(400).json({ erro: 'A conclusão deve ser verdadeiro ou falso.' });
+  if (typeof body.titulo !== 'string' || !body.titulo.trim()) {
+    return response.status(400).json({ erro: 'O título da tarefa é obrigatório.' });
   }
 
-  const atualizada = await updateDatabase((database) => {
-    const tarefa = database.tarefas.find((item) => item.id === request.params.id);
-    if (!tarefa) {
-      return null;
-    }
+  const icone = body.icone === undefined ? 'autocuidado' : body.icone;
+  if (typeof icone !== 'string' || !iconesPermitidos.has(icone.trim())) {
+    return response.status(400).json({ erro: 'Selecione um ícone válido.' });
+  }
 
-    if (Object.hasOwn(body, 'titulo')) tarefa.titulo = body.titulo.trim();
-    if (Object.hasOwn(body, 'icone')) tarefa.icone = body.icone.trim();
-    if (Object.hasOwn(body, 'concluida')) tarefa.concluida = body.concluida;
-    return { ...tarefa };
+  const criada = storage.criarTarefa({
+    id: randomUUID(),
+    titulo: body.titulo.trim(),
+    icone: icone.trim(),
+    concluida: false
   });
-
-  if (!atualizada) {
-    return response.status(404).json({ erro: 'Tarefa não encontrada.' });
-  }
-
-  response.json(atualizada);
+  response.status(201).json(criada);
 }));
 
-router.delete('/:id', asyncHandler(async (request, response) => {
-  const removida = await updateDatabase((database) => {
-    const index = database.tarefas.findIndex((tarefa) => tarefa.id === request.params.id);
-    if (index === -1) {
-      return false;
+function criarAtualizador(exigirTodos) {
+  return asyncHandler(async (request, response) => {
+    const validationError = validarCamposTarefa(request.body, exigirTodos);
+    if (validationError) {
+      return response.status(400).json({ erro: validationError });
     }
 
-    database.tarefas.splice(index, 1);
-    return true;
-  });
+    const alteracoes = { ...request.body };
+    if (typeof alteracoes.titulo === 'string') alteracoes.titulo = alteracoes.titulo.trim();
+    if (typeof alteracoes.icone === 'string') alteracoes.icone = alteracoes.icone.trim();
 
-  if (!removida) {
+    const atualizada = storage.atualizarTarefa(request.params.id, alteracoes);
+    if (!atualizada) {
+      return response.status(404).json({ erro: 'Tarefa não encontrada.' });
+    }
+    response.json(atualizada);
+  });
+}
+
+router.put('/:id', criarAtualizador(true));
+router.patch('/:id', criarAtualizador(false));
+
+router.delete('/:id', asyncHandler(async (request, response) => {
+  if (!storage.excluirTarefa(request.params.id)) {
     return response.status(404).json({ erro: 'Tarefa não encontrada.' });
   }
-
   response.json({ mensagem: 'Tarefa excluída.' });
 }));
 

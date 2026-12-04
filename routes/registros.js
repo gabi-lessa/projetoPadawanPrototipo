@@ -1,9 +1,21 @@
 const express = require('express');
 const { randomUUID } = require('node:crypto');
-const { readDatabase, updateDatabase } = require('../services/storage');
+const storage = require('../services/storage');
 
 const router = express.Router();
 const humoresPermitidos = new Set(['otimo', 'bem', 'neutro', 'cansado', 'dificil']);
+const atividadesPermitidas = new Set([
+  'agua',
+  'leitura',
+  'movimento',
+  'natureza',
+  'descanso',
+  'alimentacao',
+  'musica',
+  'respiracao',
+  'conexao',
+  'criatividade'
+]);
 
 function asyncHandler(handler) {
   return (request, response, next) => {
@@ -30,8 +42,11 @@ function validarCamposRegistro(body) {
   if (!humoresPermitidos.has(body.humor)) {
     return 'Informe um humor válido.';
   }
-  if (!Array.isArray(body.atividades) || body.atividades.some((item) => typeof item !== 'string')) {
-    return 'Atividades deve ser uma lista de textos.';
+  if (
+    !Array.isArray(body.atividades) ||
+    body.atividades.some((item) => typeof item !== 'string' || !atividadesPermitidas.has(item))
+  ) {
+    return 'Selecione apenas atividades de autocuidado válidas.';
   }
   if (typeof body.nota !== 'string') {
     return 'A nota deve ser um texto.';
@@ -41,9 +56,15 @@ function validarCamposRegistro(body) {
 }
 
 router.get('/', asyncHandler(async (_request, response) => {
-  const database = await readDatabase();
-  const registros = [...database.registros].sort((a, b) => b.data.localeCompare(a.data));
-  response.json(registros);
+  response.json(storage.listarRegistros());
+}));
+
+router.get('/:id', asyncHandler(async (request, response) => {
+  const registro = storage.obterRegistro(request.params.id);
+  if (!registro) {
+    return response.status(404).json({ erro: 'Registro não encontrado.' });
+  }
+  response.json(registro);
 }));
 
 router.post('/', asyncHandler(async (request, response) => {
@@ -60,12 +81,7 @@ router.post('/', asyncHandler(async (request, response) => {
     return response.status(400).json({ erro: validationError });
   }
 
-  const criado = await updateDatabase((database) => {
-    const novoRegistro = { id: randomUUID(), ...registro };
-    database.registros.push(novoRegistro);
-    return novoRegistro;
-  });
-
+  const criado = storage.criarRegistro({ id: randomUUID(), ...registro });
   response.status(201).json(criado);
 }));
 
@@ -76,23 +92,7 @@ router.put('/:id', asyncHandler(async (request, response) => {
     return response.status(400).json({ erro: validationError });
   }
 
-  const atualizado = await updateDatabase((database) => {
-    const index = database.registros.findIndex((registro) => registro.id === request.params.id);
-    if (index === -1) {
-      return null;
-    }
-
-    const registro = {
-      id: request.params.id,
-      data: request.body.data,
-      humor: request.body.humor,
-      atividades: request.body.atividades,
-      nota: request.body.nota
-    };
-    database.registros[index] = registro;
-    return registro;
-  });
-
+  const atualizado = storage.atualizarRegistro(request.params.id, request.body);
   if (!atualizado) {
     return response.status(404).json({ erro: 'Registro não encontrado.' });
   }
@@ -101,20 +101,9 @@ router.put('/:id', asyncHandler(async (request, response) => {
 }));
 
 router.delete('/:id', asyncHandler(async (request, response) => {
-  const removido = await updateDatabase((database) => {
-    const index = database.registros.findIndex((registro) => registro.id === request.params.id);
-    if (index === -1) {
-      return false;
-    }
-
-    database.registros.splice(index, 1);
-    return true;
-  });
-
-  if (!removido) {
+  if (!storage.excluirRegistro(request.params.id)) {
     return response.status(404).json({ erro: 'Registro não encontrado.' });
   }
-
   response.json({ mensagem: 'Registro excluído.' });
 }));
 

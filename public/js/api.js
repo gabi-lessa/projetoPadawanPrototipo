@@ -28,11 +28,13 @@ function enviar(caminho, metodo, corpo) {
 }
 
 export const listarRegistros = () => requisitar('/api/registros');
+export const obterRegistro = (id) => requisitar(`/api/registros/${encodeURIComponent(id)}`);
 export const criarRegistro = (registro) => enviar('/api/registros', 'POST', registro);
 export const atualizarRegistro = (id, registro) => enviar(`/api/registros/${encodeURIComponent(id)}`, 'PUT', registro);
 export const excluirRegistro = (id) => requisitar(`/api/registros/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export const listarTarefas = () => requisitar('/api/tarefas');
+export const obterTarefa = (id) => requisitar(`/api/tarefas/${encodeURIComponent(id)}`);
 export const criarTarefa = (tarefa) => enviar('/api/tarefas', 'POST', tarefa);
-export const atualizarTarefa = (id, alteracoes) => enviar(`/api/tarefas/${encodeURIComponent(id)}`, 'PATCH', alteracoes);
+export const atualizarTarefa = (id, tarefa) => enviar(`/api/tarefas/${encodeURIComponent(id)}`, 'PUT', tarefa);
 export const excluirTarefa = (id) => requisitar(`/api/tarefas/${encodeURIComponent(id)}`, { method: 'DELETE' });
