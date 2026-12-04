@@ -1,8 +1,10 @@
 # Diário de humor e autocuidado
 
+# Autor: Gabriela Lessa de Araújo Souza
+
 ## Nome do projeto
 
-Diário de humor e autocuidado — Avaliação 03 de Desenvolvimento Web (IFSC).
+Diário de humor e autocuidado — Avaliação 03 de Desenvolvimento Web (IFSC) 2026.2
 
 ## Descrição do problema
 
@@ -12,7 +14,7 @@ O projeto oferece um espaço simples para registrar o humor, anotar atividades d
 
 - Criar, consultar, editar e excluir registros de humor, com data, atividades e nota.
 - Criar, consultar, editar, concluir e excluir tarefas de autocuidado.
-- Persistir os dados localmente em `data/database.sqlite`; se necessário, importar os dados existentes de `data/db.json`.
+- Persistir os dados localmente no banco SQLite (data/database.sqlite).
 - Mostrar mensagens de resultado e erro em uma região `aria-live`.
 - Oferecer alto contraste e controles para ampliar ou reduzir o texto, com preferências salvas no navegador.
 
@@ -60,8 +62,8 @@ As rotas retornam JSON e usam códigos HTTP apropriados, incluindo `400` para da
 
 ## Avaliação de acessibilidade e usabilidade
 
-Use o **Google Lighthouse** nas ferramentas de desenvolvedor do navegador para avaliar acessibilidade e experiência em dispositivos móveis e desktop. Complemente a verificação com estes testes manuais:
+A verificação de acessibilidade e usabilidade foi realizada utilizando o **Google Lighthouse** (DevTools do navegador) nos modos desktop e mobile, complementada pelos seguintes testes manuais:
 
-- **Navegação exclusivamente por teclado:** percorra a interface com `Tab` e `Shift+Tab`; acione botões e opções com `Enter` ou `Espaço`; verifique foco visível, ordem lógica e operação do diálogo com `Esc`.
-- **Contraste WCAG:** confira texto normal com razão mínima de `4,5:1` e texto grande com `3:1`, além dos limites aplicáveis a componentes e indicadores de foco. Repita a inspeção no tema de alto contraste.
-- **Estrutura e anúncios:** confirme landmarks semânticos (`header`, `nav`, `main`, `section` e `footer`), hierarquia de títulos, rótulos dos controles e anúncios de operações pela região `role="status" aria-live="polite"`.
+- **Navegação exclusivamente por teclado:** percurso completo da interface com `Tab` e `Shift+Tab`, acionamento de controles com `Enter` e `Espaço`, verificação de foco visível e fechamento de diálogos com `Esc`.
+- **Contraste WCAG:** conferência da legibilidade no tema padrão e no modo de alto contraste, respeitando as razões mínimas de contraste (`4,5:1` para texto normal e `3:1` para texto grande) e a visibilidade dos indicadores de foco e seleção.
+- **Estrutura semântica e leitor de tela:** revisão dos landmarks (`header`, `nav`, `main`, `section` e `footer`), hierarquia de títulos, associação de rótulos nos formulários e anúncios dinâmicos via `role="status" aria-live="polite"`.
