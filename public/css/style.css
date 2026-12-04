@@ -553,8 +553,47 @@ html[data-tema="alto-contraste"] .botao-acessibilidade {
 }
 
 html[data-tema="alto-contraste"] :focus-visible {
-  outline: 4px solid #b00020;
+  background-color: #ffeb3b;
+  color: #000000;
+  outline: 4px solid #000000;
   outline-offset: 3px;
+}
+
+html[data-tema="alto-contraste"] .sr-only:checked + .opcao-icone,
+html[data-tema="alto-contraste"] .tarefa-conclusao input:checked + label {
+  border-color: #000000;
+  background-color: #ffeb3b;
+  color: #000000;
+}
+
+html[data-tema="alto-contraste"] .sr-only:checked + .opcao-icone .icone,
+html[data-tema="alto-contraste"] .tarefa-conclusao input:checked + label .icone {
+  color: #000000;
+}
+
+html[data-tema="alto-contraste"] .sr-only:focus-visible + .opcao-icone,
+html[data-tema="alto-contraste"] .tarefa-conclusao input:focus-visible + label {
+  border-color: #000000;
+  background-color: #ffeb3b;
+  color: #000000;
+  outline: 4px solid #000000;
+  outline-offset: 3px;
+}
+
+html[data-tema="alto-contraste"] .sr-only:focus-visible + .opcao-icone .icone,
+html[data-tema="alto-contraste"] .tarefa-conclusao input:focus-visible + label .icone {
+  color: #000000;
+}
+
+html[data-tema="alto-contraste"] .tarefa-conclusao input:checked + label::after {
+  border: 1px solid #000000;
+  background-color: #ffeb3b;
+  color: #000000;
+}
+
+html[data-tema="alto-contraste"] ::selection {
+  background-color: #ffeb3b;
+  color: #000000;
 }
 
 @media (prefers-reduced-motion: reduce) {
