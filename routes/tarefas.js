@@ -109,8 +109,8 @@ function criarAtualizador(exigirTodos) {
   });
 }
 
-router.put('/:id', criarAtualizador(true));
-router.patch('/:id', criarAtualizador(false));
+router.put('/:id', criarAtualizador(true)); // exige todos os campos
+router.patch('/:id', criarAtualizador(false)); // aceita atualização parcial
 
 router.delete('/:id', asyncHandler(async (request, response) => {
   if (!storage.excluirTarefa(request.params.id)) {
