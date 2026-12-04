@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="padrao">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#194733">
+    <title>Meu diário de cuidado</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+  </head>
+  <body>
+    <a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+
+    <header class="cabecalho">
+      <div class="largura-pagina">
+        <p class="identidade-conta">Conta de teste: <strong>visitante</strong></p>
+        <h1>Meu diário de cuidado</h1>
+        <p>Um espaço gentil para observar seus dias e cuidar de você.</p>
+        <nav aria-label="Navegação principal">
+          <ul class="navegacao">
+            <li><a href="#formulario-registro">Registrar humor</a></li>
+            <li><a href="#historico-registros">Histórico</a></li>
+            <li><a href="#tarefas-autocuidado">Autocuidado</a></li>
+          </ul>
+        </nav>
+        <section class="acessibilidade" aria-label="Controles de acessibilidade">
+          <h2 class="sr-only">Acessibilidade</h2>
+          <button class="botao-acessibilidade" id="alternar-contraste" type="button" aria-pressed="false">
+            Alto contraste
+          </button>
+          <button class="botao-acessibilidade" id="diminuir-fonte" type="button" aria-label="Diminuir tamanho do texto">
+            A-
+          </button>
+          <output id="tamanho-atual" aria-live="polite">Texto: 100%</output>
+          <button class="botao-acessibilidade" id="aumentar-fonte" type="button" aria-label="Aumentar tamanho do texto">
+            A+
+          </button>
+        </section>
+      </div>
+    </header>
+
+    <main class="largura-pagina" id="conteudo-principal">
+      <section class="cartao" aria-labelledby="titulo-registro">
+        <h2 id="titulo-registro">Como você está hoje?</h2>
+        <p class="texto-suave">Escolha um humor e, se quiser, algumas atividades que fizeram parte do seu dia.</p>
+
+        <form id="formulario-registro">
+          <fieldset class="grupo-selecao">
+            <legend>Selecione um humor</legend>
+            <div class="opcoes-humor">
+              <input class="sr-only" id="humor-otimo" name="humor" type="radio" value="otimo" required>
+              <label class="opcao-icone" for="humor-otimo">
+                <span class="icone" data-icone="humor-otimo" aria-hidden="true"></span>
+                <span>Ótimo</span>
+              </label>
+              <input class="sr-only" id="humor-bem" name="humor" type="radio" value="bem">
+              <label class="opcao-icone" for="humor-bem">
+                <span class="icone" data-icone="humor-bem" aria-hidden="true"></span>
+                <span>Bem</span>
+              </label>
+              <input class="sr-only" id="humor-neutro" name="humor" type="radio" value="neutro">
+              <label class="opcao-icone" for="humor-neutro">
+                <span class="icone" data-icone="humor-neutro" aria-hidden="true"></span>
+                <span>Neutro</span>
+              </label>
+              <input class="sr-only" id="humor-cansado" name="humor" type="radio" value="cansado">
+              <label class="opcao-icone" for="humor-cansado">
+                <span class="icone" data-icone="humor-cansado" aria-hidden="true"></span>
+                <span>Cansado</span>
+              </label>
+              <input class="sr-only" id="humor-dificil" name="humor" type="radio" value="dificil">
+              <label class="opcao-icone" for="humor-dificil">
+                <span class="icone" data-icone="humor-dificil" aria-hidden="true"></span>
+                <span>Difícil</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="grupo-selecao">
+            <legend>Atividades de autocuidado (opcional)</legend>
+            <div class="opcoes-atividade">
+              <input class="sr-only" id="atividade-agua" name="atividades" type="checkbox" value="agua">
+              <label class="opcao-icone" for="atividade-agua"><span class="icone" data-icone="agua" aria-hidden="true"></span><span>Beber água</span></label>
+              <input class="sr-only" id="atividade-leitura" name="atividades" type="checkbox" value="leitura">
+              <label class="opcao-icone" for="atividade-leitura"><span class="icone" data-icone="leitura" aria-hidden="true"></span><span>Leitura</span></label>
+              <input class="sr-only" id="atividade-movimento" name="atividades" type="checkbox" value="movimento">
+              <label class="opcao-icone" for="atividade-movimento"><span class="icone" data-icone="movimento" aria-hidden="true"></span><span>Movimento</span></label>
+              <input class="sr-only" id="atividade-natureza" name="atividades" type="checkbox" value="natureza">
+              <label class="opcao-icone" for="atividade-natureza"><span class="icone" data-icone="natureza" aria-hidden="true"></span><span>Natureza</span></label>
+              <input class="sr-only" id="atividade-descanso" name="atividades" type="checkbox" value="descanso">
+              <label class="opcao-icone" for="atividade-descanso"><span class="icone" data-icone="descanso" aria-hidden="true"></span><span>Descanso</span></label>
+              <input class="sr-only" id="atividade-alimentacao" name="atividades" type="checkbox" value="alimentacao">
+              <label class="opcao-icone" for="atividade-alimentacao"><span class="icone" data-icone="alimentacao" aria-hidden="true"></span><span>Alimentação</span></label>
+              <input class="sr-only" id="atividade-musica" name="atividades" type="checkbox" value="musica">
+              <label class="opcao-icone" for="atividade-musica"><span class="icone" data-icone="musica" aria-hidden="true"></span><span>Música</span></label>
+              <input class="sr-only" id="atividade-respiracao" name="atividades" type="checkbox" value="respiracao">
+              <label class="opcao-icone" for="atividade-respiracao"><span class="icone" data-icone="respiracao" aria-hidden="true"></span><span>Respiração</span></label>
+              <input class="sr-only" id="atividade-conexao" name="atividades" type="checkbox" value="conexao">
+              <label class="opcao-icone" for="atividade-conexao"><span class="icone" data-icone="conexao" aria-hidden="true"></span><span>Conexão</span></label>
+              <input class="sr-only" id="atividade-criatividade" name="atividades" type="checkbox" value="criatividade">
+              <label class="opcao-icone" for="atividade-criatividade"><span class="icone" data-icone="criatividade" aria-hidden="true"></span><span>Criatividade</span></label>
+            </div>
+          </fieldset>
+
+          <div class="campo">
+            <label for="data-registro">Data</label>
+            <input id="data-registro" name="data" type="date" required>
+          </div>
+          <div class="campo">
+            <label for="nota-registro">Nota (opcional)</label>
+            <textarea id="nota-registro" name="nota" rows="4" maxlength="2000" placeholder="O que você gostaria de lembrar sobre hoje?"></textarea>
+          </div>
+          <div class="acoes-formulario">
+            <button class="botao botao-principal" id="salvar-registro" type="submit">Salvar registro</button>
+            <button class="botao" id="cancelar-edicao-registro" type="button" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="cartao" id="historico-registros" aria-labelledby="titulo-historico">
+        <div class="cabecalho-lista">
+          <h2 id="titulo-historico">Seu histórico</h2>
+          <p id="resumo-registros" class="texto-suave"></p>
+        </div>
+        <ol class="lista-registros" id="lista-registros"></ol>
+      </section>
+
+      <section class="cartao" id="tarefas-autocuidado" aria-labelledby="titulo-tarefas">
+        <h2 id="titulo-tarefas">Pequenos cuidados</h2>
+        <p class="texto-suave">Adicione lembretes gentis para cuidar de você.</p>
+
+        <form id="formulario-tarefa">
+          <div class="campo">
+            <label for="titulo-tarefa">Nova tarefa</label>
+            <input id="titulo-tarefa" name="titulo" type="text" maxlength="120" required placeholder="Ex.: fazer uma pausa">
+          </div>
+          <fieldset class="grupo-selecao">
+            <legend>Escolha um ícone</legend>
+            <div class="opcoes-icone-tarefa">
+              <input class="sr-only" id="icone-tarefa-agua" name="icone" type="radio" value="agua">
+              <label class="opcao-icone" for="icone-tarefa-agua"><span class="icone" data-icone="agua" aria-hidden="true"></span><span>Água</span></label>
+              <input class="sr-only" id="icone-tarefa-leitura" name="icone" type="radio" value="leitura">
+              <label class="opcao-icone" for="icone-tarefa-leitura"><span class="icone" data-icone="leitura" aria-hidden="true"></span><span>Leitura</span></label>
+              <input class="sr-only" id="icone-tarefa-movimento" name="icone" type="radio" value="movimento">
+              <label class="opcao-icone" for="icone-tarefa-movimento"><span class="icone" data-icone="movimento" aria-hidden="true"></span><span>Movimento</span></label>
+              <input class="sr-only" id="icone-tarefa-descanso" name="icone" type="radio" value="descanso">
+              <label class="opcao-icone" for="icone-tarefa-descanso"><span class="icone" data-icone="descanso" aria-hidden="true"></span><span>Descanso</span></label>
+              <input class="sr-only" id="icone-tarefa-natureza" name="icone" type="radio" value="natureza">
+              <label class="opcao-icone" for="icone-tarefa-natureza"><span class="icone" data-icone="natureza" aria-hidden="true"></span><span>Natureza</span></label>
+              <input class="sr-only" id="icone-tarefa-alimentacao" name="icone" type="radio" value="alimentacao">
+              <label class="opcao-icone" for="icone-tarefa-alimentacao"><span class="icone" data-icone="alimentacao" aria-hidden="true"></span><span>Alimentação</span></label>
+              <input class="sr-only" id="icone-tarefa-musica" name="icone" type="radio" value="musica">
+              <label class="opcao-icone" for="icone-tarefa-musica"><span class="icone" data-icone="musica" aria-hidden="true"></span><span>Música</span></label>
+              <input class="sr-only" id="icone-tarefa-respiracao" name="icone" type="radio" value="respiracao">
+              <label class="opcao-icone" for="icone-tarefa-respiracao"><span class="icone" data-icone="respiracao" aria-hidden="true"></span><span>Respiração</span></label>
+              <input class="sr-only" id="icone-tarefa-conexao" name="icone" type="radio" value="conexao">
+              <label class="opcao-icone" for="icone-tarefa-conexao"><span class="icone" data-icone="conexao" aria-hidden="true"></span><span>Conexão</span></label>
+              <input class="sr-only" id="icone-tarefa-criatividade" name="icone" type="radio" value="criatividade">
+              <label class="opcao-icone" for="icone-tarefa-criatividade"><span class="icone" data-icone="criatividade" aria-hidden="true"></span><span>Criatividade</span></label>
+              <input class="sr-only" id="icone-tarefa-autocuidado" name="icone" type="radio" value="autocuidado" checked>
+              <label class="opcao-icone" for="icone-tarefa-autocuidado"><span class="icone" data-icone="autocuidado" aria-hidden="true"></span><span>Cuidado</span></label>
+            </div>
+          </fieldset>
+          <div class="acoes-formulario">
+            <button class="botao botao-principal" id="salvar-tarefa" type="submit">Adicionar tarefa</button>
+            <button class="botao" id="cancelar-edicao-tarefa" type="button" hidden>Cancelar edição</button>
+          </div>
+        </form>
+
+        <ul class="lista-tarefas" id="lista-tarefas"></ul>
+      </section>
+    </main>
+
+    <footer class="rodape largura-pagina">
+      <p>Cuide de si com gentileza, um dia de cada vez.</p>
+    </footer>
+
+    <p class="sr-only" id="mensagem-status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+    <dialog class="dialogo-confirmacao" id="dialogo-confirmacao" aria-labelledby="titulo-confirmacao">
+      <form method="dialog">
+        <h2 id="titulo-confirmacao">Confirmar exclusão</h2>
+        <p id="texto-confirmacao">Tem certeza de que deseja excluir este item?</p>
+        <div class="botoes-confirmacao">
+          <button class="botao" value="cancelar">Cancelar</button>
+          <button class="botao botao-excluir" value="confirmar">Excluir</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/js/ui.js"></script>
+  </body>
+</html>
